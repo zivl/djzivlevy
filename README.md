@@ -65,32 +65,19 @@ curl -o src/assets/videos/<id>.jpg https://i.ytimg.com/vi/<id>/hqdefault.jpg
 | `/gigs.json`, `/gigs.ics` | Gigs as JSON and as a subscribable calendar |
 | `/robots.txt` | Allows all crawlers, AI search and training bots included |
 
-## Launch checklist (moving off Wix)
+## Domain and hosting
 
-1. **Vercel:** import this GitHub repo (Astro is detected automatically) and check the `*.vercel.app` preview. Then go to Project → Analytics and enable **Web Analytics**, and Project → Speed Insights and enable **Speed Insights**.
-2. **Vercel → Settings → Domains:** add `djzivlevy.com` and `www.djzivlevy.com`.
-3. **Wix → Domains → djzivlevy.com:**
-   - Disconnect the domain from the Wix site. It stays registered at Wix.
-   - Open **Manage DNS records** and set the records exactly as Vercel shows them: apex `A` record, plus `CNAME` for `www`.
-   - Remove the old Wix A/CNAME records.
-4. Wait for Vercel to show both domains as valid with SSL issued. Then check:
+`djzivlevy.com` is registered at Vercel and uses Vercel DNS (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). Manage DNS records in **Vercel → Domains → djzivlevy.com**, or with `vercel dns ls djzivlevy.com` / `vercel dns add …`. The site moved off Wix in November 2026.
 
-   ```bash
-   curl -sI https://djzivlevy.com | head -1                 # 200
-   curl -sI https://www.djzivlevy.com/epk | grep -i location  # https://djzivlevy.com/epk
-   curl -s -H "Accept: text/markdown" https://djzivlevy.com/epk | head -3
-   ```
+Smoke test after a deploy or DNS change:
 
-5. **Search engines:**
-   - [Google Search Console](https://search.google.com/search-console): add a *Domain* property, verify with the TXT record in Wix DNS, and submit `https://djzivlevy.com/sitemap-index.xml`.
-   - [Bing Webmaster Tools](https://www.bing.com/webmasters): import from Search Console. Bing also powers ChatGPT search and Copilot.
-   - Run `npm run build && npm run indexnow` to ping IndexNow. The key file is in `public/`.
-6. **Validate:**
-   - [Rich Results Test](https://search.google.com/test/rich-results) and [validator.schema.org](https://validator.schema.org) on `/` and `/epk`.
-   - Lighthouse on mobile.
-   - Paste the link into WhatsApp to see the preview card.
-7. **Profiles:** point the Instagram, YouTube, Facebook, Spotify for Artists, Apple Music for Artists and TIDAL bios to `https://djzivlevy.com`.
-8. After about a week of stable traffic, **cancel the Wix Premium plan**. Keep the **domain auto-renew ON** at Wix (it expires 2027-06-16), or transfer the domain to Vercel before then.
+```bash
+curl -sI https://djzivlevy.com | head -1                   # 200
+curl -sI https://www.djzivlevy.com/epk | grep -i location  # https://djzivlevy.com/epk
+curl -s -H "Accept: text/markdown" https://djzivlevy.com/epk | head -3
+```
+
+Remaining launch tasks are tracked in GitHub issues: search engines (#10), Lighthouse (#11).
 
 ## Off-site SEO (recommended)
 
