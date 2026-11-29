@@ -3,7 +3,7 @@
 // English only (like the legal pages): one short URL for every social bio and post.
 import { getImage } from 'astro:assets';
 import { profile } from '../data/profile';
-import type { Release, StreamingPlatform } from '../data/releases';
+import { isNewRelease, type Release, type StreamingPlatform } from '../data/releases';
 import { clockDuration } from '../data/videos';
 import { absoluteUrl, t } from '../i18n/utils';
 import Base from '../layouts/Base.astro';
@@ -31,7 +31,7 @@ const brand: Record<StreamingPlatform, string> = {
 };
 
 const released = new Date(`${r.releaseDate}T00:00:00Z`);
-const isNew = Date.now() - released.getTime() < 90 * 24 * 3600 * 1000;
+const isNew = isNewRelease(r);
 const releasedLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(released);
 const eyebrow = isNew ? `New ${r.kind.toLowerCase()} · Out now` : r.kind;
 

@@ -55,6 +55,7 @@ export const es: Dict = {
   video: { play: 'Reproducir', watchOn: 'Ver en YouTube' },
   embed: { load: 'Cargar reproductor', notice: 'Carga el reproductor de {platform}. {platform} puede usar cookies.', videoNotice: 'Los vídeos se cargan desde YouTube (modo de privacidad mejorada) solo cuando haces clic en ellos. YouTube puede entonces instalar cookies.' },
   music: { listenOn: 'Escuchar en' },
+  release: { new: { Single: 'Nuevo sencillo', EP: 'Nuevo EP', Album: 'Nuevo álbum' }, latest: { Single: 'Último sencillo', EP: 'Último EP', Album: 'Último álbum' }, listen: 'Escuchar ahora' },
   gigs: { tickets: 'Entradas', calendar: 'Agregar todas las fechas a tu calendario' },
   gallery: {
     download: 'Descargar',

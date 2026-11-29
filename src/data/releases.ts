@@ -55,5 +55,10 @@ export const releases: Release[] = [
   },
 ];
 
+/** "New single" for 90 days after release, then "Latest single". Evaluated at build time. */
+export function isNewRelease(r: Release, now: number = Date.now()): boolean {
+  return now - Date.parse(`${r.releaseDate}T00:00:00Z`) < 90 * 24 * 3600 * 1000;
+}
+
 /** The newest release, for links from other pages. */
 export const latestRelease: Release | undefined = [...releases].sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))[0];
