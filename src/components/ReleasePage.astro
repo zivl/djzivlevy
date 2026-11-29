@@ -1,0 +1,363 @@
+---
+// Smart-link page for one release: artwork plus a button per streaming service.
+// English only (like the legal pages): one short URL for every social bio and post.
+import { getImage } from 'astro:assets';
+import { profile } from '../data/profile';
+import type { Release, StreamingPlatform } from '../data/releases';
+import { clockDuration } from '../data/videos';
+import { absoluteUrl, t } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+import { artistNode, graph, recordingNode, webPageNode, websiteNode } from '../lib/jsonld';
+import Footer from './Footer.astro';
+import Icon from './Icon.astro';
+import SocialIcons from './SocialIcons.astro';
+
+interface Props {
+  release: Release;
+}
+
+const { release: r } = Astro.props;
+const d = t('en');
+const path = `/${r.slug}`;
+
+// Brand colours for the service logos (decorative; every button also has its name in text).
+const brand: Record<StreamingPlatform, string> = {
+  spotify: '#1ed760',
+  appleMusic: '#fa2d48',
+  youtubeMusic: '#ff3b3b',
+  tidal: '#ffffff',
+  amazonMusic: '#25d1da',
+  deezer: '#b55cff',
+};
+
+const released = new Date(`${r.releaseDate}T00:00:00Z`);
+const isNew = Date.now() - released.getTime() < 90 * 24 * 3600 * 1000;
+const releasedLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(released);
+const eyebrow = isNew ? `New ${r.kind.toLowerCase()} · Out now` : r.kind;
+
+const title = `${r.title} – ${profile.name} | Listen on Spotify, Apple Music & more`;
+const description = `Listen to “${r.title}”, the ${released.getUTCFullYear()} ${r.kind.toLowerCase()} by ${profile.name}, on ${r.links.map((l) => l.label).join(', ')}.`;
+
+// Art direction: portrait 9:16 artwork on phones, square cover from tablet width up.
+const WIDE = '(min-width: 760px)';
+const fmt = (format: 'avif' | 'webp' | 'jpg') => `image/${format === 'jpg' ? 'jpeg' : format}`;
+const coverSets = await Promise.all(
+  (['avif', 'webp'] as const).map(async (format) => ({
+    type: fmt(format),
+    img: await getImage({ src: r.cover, widths: [440, 880, 1320], format }),
+  })),
+);
+const canvasSets = await Promise.all(
+  (['avif', 'webp'] as const).map(async (format) => ({
+    type: fmt(format),
+    img: await getImage({ src: r.canvas, widths: [480, 768], format }),
+  })),
+);
+const fallback = await getImage({ src: r.cover, width: 880, format: 'jpg' });
+// Tiny copy for the blurred backdrop on wide screens.
+const backdrop = await getImage({ src: r.cover, width: 48, format: 'webp' });
+
+const jsonld = graph([
+  websiteNode('en'),
+  { ...webPageNode({ lang: 'en', path, title, description }), mainEntity: { '@id': `${absoluteUrl(path)}#recording` } },
+  artistNode('en', absoluteUrl('/og/portrait.jpg')),
+  recordingNode(r),
+]);
+---
+
+<Base
+  lang="en"
+  path={path}
+  title={title}
+  description={description}
+  ogImage={r.ogImage}
+  ogImageAlt={`${r.title} – ${r.kind.toLowerCase()} artwork`}
+  ogType="music.song"
+  jsonld={jsonld}
+  translated={false}
+  markdown={`${path}.md`}
+>
+  <Fragment slot="head">
+    <meta property="music:musician" content={absoluteUrl('/')} />
+    <meta property="music:duration" content={String(r.seconds)} />
+    <meta property="music:release_date" content={r.releaseDate} />
+  </Fragment>
+
+  <div class="release" style={`--backdrop: url(${backdrop.src})`}>
+    <main id="main" class="inner">
+      <picture class="art">
+        {coverSets.map((s) => <source media={WIDE} type={s.type} srcset={s.img.srcSet.attribute} sizes="(min-width: 1040px) 460px, 44vw" width={r.cover.width} height={r.cover.height} />)}
+        {canvasSets.map((s) => <source type={s.type} srcset={s.img.srcSet.attribute} sizes="min(100vw, 480px)" width={r.canvas.width} height={r.canvas.height} />)}
+        <img
+          src={fallback.src}
+          alt={`Artwork for “${r.title}”: two charred marshmallows on an ornate silver stand, lit by candles`}
+          width={r.cover.width}
+          height={r.cover.height}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+
+      <div class="content">
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{r.title}</h1>
+        <p class="artist"><a href="/">{profile.name}</a></p>
+        <p class="meta">
+          {r.kind} · <time datetime={r.releaseDate}>{releasedLabel}</time> · <span aria-label={`${Math.floor(r.seconds / 60)} minutes ${r.seconds % 60} seconds`}>{clockDuration(r.seconds)}</span>
+        </p>
+
+        <h2 class="pick">Choose your music service</h2>
+        <ul class="services">
+          {
+            r.links.map((l) => (
+              <li>
+                <a class="service" href={l.url} target="_blank" rel="noopener" style={`--brand: ${brand[l.platform]}`}>
+                  <Icon name={l.platform} class="logo" />
+                  <span class="name">
+                    <span class="visually-hidden">{d.music.listenOn} </span>
+                    {l.label}
+                  </span>
+                  <span class="play" aria-hidden="true">
+                    <Icon name="play" />
+                    Play
+                  </span>
+                  <span class="visually-hidden"> {d.nav.newTab}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="more">
+          <SocialIcons lang="en" />
+          <a class="home" href="/">More from {profile.name} <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </main>
+    <Footer lang="en" />
+  </div>
+</Base>
+
+<style>
+  .release {
+    --ink: #0b0807;
+    --warm: #ffb86b;
+    --warm-muted: #d9cec3;
+    --col: min(100vw, 480px);
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .inner {
+    width: var(--col);
+    margin-inline: auto;
+  }
+
+  /* Phones: the 9:16 artwork fills the top, then fades into the list. */
+  .art {
+    display: block;
+    position: relative;
+  }
+
+  .art img {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+  }
+
+  .art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(11 8 7 / 0) 45%, rgb(11 8 7 / 0.7) 64%, var(--ink) 80%);
+  }
+
+  .content {
+    position: relative;
+    /* pull the title up over the dark velvet at the bottom of the artwork */
+    margin-top: calc(var(--col) * 16 / 9 * -0.3);
+    padding: 0 var(--gutter) 8px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--warm);
+  }
+
+  h1 {
+    margin-top: 6px;
+    font-size: clamp(2.4rem, 11vw, 3.6rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .artist {
+    margin-top: 10px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .artist a {
+    text-decoration: none;
+  }
+
+  .artist a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .meta {
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: var(--warm-muted);
+  }
+
+  .pick {
+    margin: 28px 0 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--warm-muted);
+  }
+
+  .services {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    padding: 10px 12px 10px 16px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    text-align: start;
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .service:hover {
+    background: rgb(255 255 255 / 0.12);
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  .service:active {
+    transform: translateY(1px);
+  }
+
+  .service :global(.logo) {
+    width: 28px;
+    height: 28px;
+    color: var(--brand);
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  .play {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px 7px 11px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .play :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .more {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  .home {
+    color: var(--warm-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .home:hover {
+    color: #fff;
+  }
+
+  .release :global(.footer) {
+    color: var(--warm-muted);
+  }
+
+  /* Tablet and up: square cover beside the list, over a blurred copy of itself. */
+  @media (min-width: 760px) {
+    .release::before {
+      content: '';
+      position: absolute;
+      inset: -80px;
+      z-index: -1;
+      background: var(--backdrop) center / cover no-repeat;
+      filter: blur(60px) brightness(0.32) saturate(1.2);
+    }
+
+    .inner {
+      display: grid;
+      grid-template-columns: minmax(0, 460px) minmax(0, 400px);
+      justify-content: center;
+      align-items: center;
+      gap: clamp(32px, 5vw, 64px);
+      width: auto;
+      min-height: calc(100dvh - 140px);
+      padding: 64px var(--gutter) 24px;
+    }
+
+    .art img {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      box-shadow:
+        0 30px 80px -20px rgb(0 0 0 / 0.9),
+        0 0 120px -30px rgb(255 160 80 / 0.35);
+    }
+
+    .art::after {
+      content: none;
+    }
+
+    .content {
+      margin-top: 0;
+      padding: 0;
+      text-align: start;
+    }
+
+    .more {
+      justify-items: start;
+    }
+  }
+</style>

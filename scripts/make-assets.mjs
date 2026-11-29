@@ -61,6 +61,41 @@ await card('src/assets/hero-booth.jpg', 'og/epk.jpg', {
   footer: 'djzivlevy.com/epk',
 });
 
+// Release cards: blurred artwork backdrop, square cover on the right, title on the left.
+async function releaseCard({ cover, slug, kind, title, artist }) {
+  const art = await readFile(src(cover));
+  const backdrop = await sharp(art).resize(1200, 630, { fit: 'cover' }).blur(40).modulate({ brightness: 0.45 }).toBuffer();
+  const SIZE = 470;
+  const front = await sharp(art).resize(SIZE, SIZE).toBuffer();
+  const shadow = Buffer.from(`
+<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter></defs>
+  <rect x="660" y="96" width="${SIZE}" height="${SIZE}" fill="#000" opacity="0.75" filter="url(#s)"/>
+</svg>`);
+  const lines = title.toUpperCase().split(' ');
+  const text = Buffer.from(`
+<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <g font-family="Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#fff">
+    <text x="72" y="150" font-size="26" font-weight="700" letter-spacing="5" fill="#ffb86b">NEW ${esc(kind.toUpperCase())} · OUT NOW</text>
+    ${lines.map((l, i) => `<text x="68" y="${262 + i * 104}" font-size="104" font-weight="800" letter-spacing="-3">${esc(l)}</text>`).join('')}
+    <text x="72" y="${262 + lines.length * 104 - 20}" font-size="38" font-weight="600" fill="#eadfd4">${esc(artist)}</text>
+    <text x="72" y="560" font-size="26" font-weight="600" fill="#d9cec3">Spotify · Apple Music · YouTube Music · more</text>
+  </g>
+</svg>`);
+  await sharp(backdrop)
+    .composite([
+      { input: shadow, top: 0, left: 0 },
+      { input: front, top: 80, left: 660 },
+      { input: text, top: 0, left: 0 },
+    ])
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toFile(out(`og/${slug}.jpg`).pathname);
+  await sharp(art).resize(1200, 1200).jpeg({ quality: 85, mozjpeg: true }).toFile(out(`og/${slug}-square.jpg`).pathname);
+  console.log(`wrote og/${slug}.jpg, og/${slug}-square.jpg`);
+}
+
+await releaseCard({ cover: 'src/assets/releases/simple-love-cover.jpg', slug: 'simple-love', kind: 'Single', title: 'Simple Love', artist: 'DJ Ziv Levy' });
+
 // Square portrait for structured data (focal point matches the Wix crop).
 const avatar = sharp(await readFile(src('src/assets/avatar.jpg')));
 const { width = 896, height = 1195 } = await avatar.metadata();

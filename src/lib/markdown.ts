@@ -4,6 +4,7 @@ import { gallery, logos } from '../data/gallery';
 import { pastGigs, upcomingGigs, type Gig } from '../data/gigs';
 import { music } from '../data/music';
 import { LOCALES, SITE_URL, profile, type Locale } from '../data/profile';
+import { releases, type Release } from '../data/releases';
 import { rider } from '../data/rider';
 import { socials } from '../data/socials';
 import { clockDuration, videos, watchUrl } from '../data/videos';
@@ -171,6 +172,33 @@ export function epkMarkdown(lang: Locale): string {
   );
 }
 
+export function releaseMarkdown(r: Release): string {
+  const html = absoluteUrl(`/${r.slug}`);
+  return lines(
+    `# ${r.title} – ${profile.name}`,
+    '',
+    `> “${r.title}” is a ${r.kind.toLowerCase()} by ${profile.name}, released on ${r.releaseDate} (${clockDuration(r.seconds)}).`,
+    '',
+    '## Listen',
+    '',
+    ...r.links.map((l) => `- [${l.label}](${l.url})`),
+    '',
+    `Artwork: ${absoluteUrl(r.squareImage)}`,
+    '',
+    '---',
+    `HTML: ${html} · Artist: ${absoluteUrl('/index.md')}`,
+    '',
+  );
+}
+
+function releasesSection(): string {
+  return lines(
+    '## Releases',
+    '',
+    ...releases.map((r) => `- [${r.title}](${absoluteUrl(`/${r.slug}`)}) (${r.kind.toLowerCase()}, ${r.releaseDate}): links to every streaming service ([Markdown](${absoluteUrl(`/${r.slug}.md`)}))`),
+  );
+}
+
 export function llmsTxt(): string {
   const d = t('en');
   return lines(
@@ -198,6 +226,8 @@ export function llmsTxt(): string {
     `- [Apple Music](${music.appleMusicUrl}): original releases`,
     music.tidalUrl !== '' && `- [TIDAL](${music.tidalUrl}): original releases`,
     `- [YouTube](${music.youtubeChannel}): full-length DJ sets`,
+    '',
+    releasesSection(),
     '',
     '## Languages',
     '',
@@ -240,6 +270,8 @@ export function llmsFullTxt(): string {
     setsSection('en', false),
     '',
     musicSection('en'),
+    '',
+    releasesSection(),
     '',
     gigsSection('en', true),
     '',
