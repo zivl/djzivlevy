@@ -6,10 +6,12 @@ import Footer from '../../components/Footer.astro';
 import Gigs from '../../components/Gigs.astro';
 import Icon from '../../components/Icon.astro';
 import MusicSection from '../../components/MusicSection.astro';
+import ReleaseCard from '../../components/ReleaseCard.astro';
 import SocialIcons from '../../components/SocialIcons.astro';
 import VideoGrid from '../../components/VideoGrid.astro';
 import { upcomingGigs } from '../../data/gigs';
 import { profile } from '../../data/profile';
+import { latestRelease } from '../../data/releases';
 import { videos } from '../../data/videos';
 import { absoluteUrl, localeStaticPaths, localizePath, markdownPath, t, type Locale } from '../../i18n/utils';
 import Base from '../../layouts/Base.astro';
@@ -82,6 +84,8 @@ const jsonld = graph([
           </a>
           <a class="btn btn-block" href={localizePath('/epk', lang)}>{d.cta.pressKit}</a>
         </div>
+
+        {latestRelease && <ReleaseCard lang={lang} release={latestRelease} />}
 
         <Gigs lang={lang} hideWhenEmpty />
         <MusicSection lang={lang} />

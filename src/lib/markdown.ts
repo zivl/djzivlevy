@@ -4,7 +4,7 @@ import { gallery, logos } from '../data/gallery';
 import { pastGigs, upcomingGigs, type Gig } from '../data/gigs';
 import { music } from '../data/music';
 import { LOCALES, SITE_URL, profile, type Locale } from '../data/profile';
-import { releases, type Release } from '../data/releases';
+import { isNewRelease, latestRelease, releases, type Release } from '../data/releases';
 import { rider } from '../data/rider';
 import { socials } from '../data/socials';
 import { clockDuration, videos, watchUrl } from '../data/videos';
@@ -123,6 +123,8 @@ export function homeMarkdown(lang: Locale): string {
     '',
     ...socials.map((s) => `- [${s.label}](${s.url})`),
     `- [${d.cta.pressKit}](${absoluteUrl(localizePath('/epk', lang))}) ([Markdown](${absoluteUrl(markdownPath('/epk', lang))}))`,
+    latestRelease !== undefined &&
+      `- ${(isNewRelease(latestRelease) ? d.release.new : d.release.latest)[latestRelease.kind]}: [${latestRelease.title}](${absoluteUrl(`/${latestRelease.slug}`)})`,
     '',
     gigsSection(lang, false),
     '',
