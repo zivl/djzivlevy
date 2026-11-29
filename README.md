@@ -77,7 +77,7 @@ curl -sI https://www.djzivlevy.com/epk | grep -i location  # https://djzivlevy.c
 curl -s -H "Accept: text/markdown" https://djzivlevy.com/epk | head -3
 ```
 
-Remaining launch tasks are tracked in GitHub issues: search engines (#10), Lighthouse (#11).
+Remaining launch tasks are tracked in GitHub issues: indexing re-check and off-site profiles (#20), Lighthouse (#11).
 
 ## Off-site SEO (recommended)
 
