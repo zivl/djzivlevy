@@ -2,6 +2,7 @@
 // each other by @id, so search engines and AI crawlers see a single connected entity.
 import { gigStartIso, type Gig } from '../data/gigs';
 import { SITE_URL, profile, type Locale } from '../data/profile';
+import type { Release } from '../data/releases';
 import { sameAs } from '../data/socials';
 import { embedUrl, isoDuration, publicThumbUrl, watchUrl, type Video } from '../data/videos';
 import { absoluteUrl, fill, localizePath, t } from '../i18n/utils';
@@ -126,6 +127,28 @@ export function eventNode(g: Gig, imageUrl: string): Node {
     performer: { '@id': ids.artist },
     organizer: { '@type': 'Organization', name: g.venue },
     ...(g.ticketUrl ? { offers: { '@type': 'Offer', url: g.ticketUrl, availability: 'https://schema.org/InStock' } } : {}),
+  };
+}
+
+export function recordingNode(r: Release): Node {
+  const url = absoluteUrl(`/${r.slug}`);
+  return {
+    '@type': 'MusicRecording',
+    '@id': `${url}#recording`,
+    name: r.title,
+    url,
+    byArtist: { '@id': ids.artist },
+    datePublished: r.releaseDate,
+    duration: isoDuration(r.seconds),
+    image: absoluteUrl(r.squareImage),
+    inAlbum: {
+      '@type': 'MusicAlbum',
+      name: r.title,
+      albumReleaseType: `https://schema.org/${r.kind}Release`,
+      datePublished: r.releaseDate,
+      byArtist: { '@id': ids.artist },
+    },
+    sameAs: r.links.map((l) => l.url),
   };
 }
 
