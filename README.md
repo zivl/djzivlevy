@@ -27,7 +27,7 @@ All content is data. Edit a file, push, and Vercel redeploys every page, Markdow
 | Name, genres, location, WhatsApp, Instagram, email | `src/data/profile.ts` |
 | Social icons | `src/data/socials.ts` |
 | Spotify / Apple Music / **TIDAL** / YouTube links | `src/data/music.ts` |
-| **Release smart links** (`/simple-love`) | `src/data/releases.ts` + artwork in `src/assets/releases/`. For a new release, copy `src/pages/simple-love.astro` and `simple-love.md.ts` to the new slug, add the path to the `matcher` in `middleware.ts`, add a `releaseCard()` call in `scripts/make-assets.mjs` and run `node scripts/make-assets.mjs` |
+| **Release smart links** (`/simple-love`, `/lost-in-formation`) | `src/data/releases.ts` (links, page colours, alt text) + artwork in `src/assets/releases/` (square cover; a 9:16 canvas is optional). A future `releaseDate` shows a pre-release page ("Out 11 Dec", pre-save buttons) until the first deploy on or after that date. For a new release, copy `src/pages/simple-love.astro` and `simple-love.md.ts` to the new slug, add the path to the `matcher` in `middleware.ts`, add a `releaseCard()` call in `scripts/make-assets.mjs` and run `node scripts/make-assets.mjs` |
 | DJ sets (YouTube) | `src/data/videos.ts` + a thumbnail in `src/assets/videos/<id>.jpg` |
 | **Gigs** | `src/data/gigs.ts` (past gigs drop off automatically) |
 | Tech rider | `src/data/rider.ts` (labels in `src/i18n/*.ts`) |

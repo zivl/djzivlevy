@@ -3,7 +3,7 @@
 // English only (like the legal pages): one short URL for every social bio and post.
 import { getImage } from 'astro:assets';
 import { profile } from '../data/profile';
-import { isNewRelease, type Release, type StreamingPlatform } from '../data/releases';
+import { isNewRelease, isUpcoming, releaseDayMonth, type Release, type StreamingPlatform } from '../data/releases';
 import { clockDuration } from '../data/videos';
 import { absoluteUrl, t } from '../i18n/utils';
 import Base from '../layouts/Base.astro';
@@ -31,14 +31,24 @@ const brand: Record<StreamingPlatform, string> = {
 };
 
 const released = new Date(`${r.releaseDate}T00:00:00Z`);
-const isNew = isNewRelease(r);
+const upcoming = isUpcoming(r);
 const releasedLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(released);
-const eyebrow = isNew ? `New ${r.kind.toLowerCase()} · Out now` : r.kind;
+const dayMonth = releaseDayMonth(r, 'en-GB');
+const kind = r.kind.toLowerCase();
+const eyebrow = upcoming ? `New ${kind} · Out ${dayMonth}` : isNewRelease(r) ? `New ${kind} · Out now` : r.kind;
+const services = r.links.map((l) => l.label).join(', ');
+// Before release the buttons open the services' pre-save / pre-add pages.
+const action = (p: StreamingPlatform) => (!upcoming ? 'Play' : p === 'appleMusic' ? 'Pre-add' : 'Pre-save');
 
-const title = `${r.title} – ${profile.name} | Listen on Spotify, Apple Music & more`;
-const description = `Listen to “${r.title}”, the ${released.getUTCFullYear()} ${r.kind.toLowerCase()} by ${profile.name}, on ${r.links.map((l) => l.label).join(', ')}.`;
+const title = upcoming
+  ? `${r.title} – ${profile.name} | New ${kind}, out ${releasedLabel}`
+  : `${r.title} – ${profile.name} | Listen on Spotify, Apple Music & more`;
+const description = upcoming
+  ? `“${r.title}”, the new ${kind} by ${profile.name}, is out on ${releasedLabel}. Save it now on ${services}.`
+  : `Listen to “${r.title}”, the ${released.getUTCFullYear()} ${kind} by ${profile.name}, on ${services}.`;
 
-// Art direction: portrait 9:16 artwork on phones, square cover from tablet width up.
+// Art direction: with a 9:16 canvas, phones get it full-bleed and wider screens the square cover.
+// Without one, every screen gets the square cover.
 const WIDE = '(min-width: 760px)';
 const fmt = (format: 'avif' | 'webp' | 'jpg') => `image/${format === 'jpg' ? 'jpeg' : format}`;
 const coverSets = await Promise.all(
@@ -47,15 +57,20 @@ const coverSets = await Promise.all(
     img: await getImage({ src: r.cover, widths: [440, 880, 1320], format }),
   })),
 );
-const canvasSets = await Promise.all(
-  (['avif', 'webp'] as const).map(async (format) => ({
-    type: fmt(format),
-    img: await getImage({ src: r.canvas, widths: [480, 768], format }),
-  })),
-);
+const canvas = r.canvas;
+const canvasSets = canvas
+  ? await Promise.all(
+      (['avif', 'webp'] as const).map(async (format) => ({
+        type: fmt(format),
+        img: await getImage({ src: canvas, widths: [480, 768], format }),
+      })),
+    )
+  : [];
+const coverSizes = canvas ? '(min-width: 1040px) 460px, 44vw' : '(min-width: 1040px) 460px, (min-width: 760px) 44vw, min(100vw, 480px)';
 const fallback = await getImage({ src: r.cover, width: 880, format: 'jpg' });
-// Tiny copy for the blurred backdrop on wide screens.
+// Tiny copy for the blurred backdrop.
 const backdrop = await getImage({ src: r.cover, width: 48, format: 'webp' });
+const theme = `--backdrop: url(${backdrop.src}); --ink: ${r.theme.ink}; --accent: ${r.theme.accent}; --soft: ${r.theme.soft}`;
 
 const jsonld = graph([
   websiteNode('en'),
@@ -83,14 +98,14 @@ const jsonld = graph([
     <meta property="music:release_date" content={r.releaseDate} />
   </Fragment>
 
-  <div class="release" style={`--backdrop: url(${backdrop.src})`}>
+  <div class:list={['release', { square: !canvas }]} style={theme}>
     <main id="main" class="inner">
       <picture class="art">
-        {coverSets.map((s) => <source media={WIDE} type={s.type} srcset={s.img.srcSet.attribute} sizes="(min-width: 1040px) 460px, 44vw" width={r.cover.width} height={r.cover.height} />)}
-        {canvasSets.map((s) => <source type={s.type} srcset={s.img.srcSet.attribute} sizes="min(100vw, 480px)" width={r.canvas.width} height={r.canvas.height} />)}
+        {coverSets.map((s) => <source media={canvas ? WIDE : undefined} type={s.type} srcset={s.img.srcSet.attribute} sizes={coverSizes} width={r.cover.width} height={r.cover.height} />)}
+        {canvas && canvasSets.map((s) => <source type={s.type} srcset={s.img.srcSet.attribute} sizes="min(100vw, 480px)" width={canvas.width} height={canvas.height} />)}
         <img
           src={fallback.src}
-          alt={`Artwork for “${r.title}”: two charred marshmallows on an ornate silver stand, lit by candles`}
+          alt={r.coverAlt}
           width={r.cover.width}
           height={r.cover.height}
           fetchpriority="high"
@@ -114,12 +129,12 @@ const jsonld = graph([
                 <a class="service" href={l.url} target="_blank" rel="noopener" style={`--brand: ${brand[l.platform]}`}>
                   <Icon name={l.platform} class="logo" />
                   <span class="name">
-                    <span class="visually-hidden">{d.music.listenOn} </span>
+                    <span class="visually-hidden">{upcoming ? `${action(l.platform)} on` : d.music.listenOn} </span>
                     {l.label}
                   </span>
                   <span class="play" aria-hidden="true">
-                    <Icon name="play" />
-                    Play
+                    <Icon name={upcoming ? 'calendar' : 'play'} />
+                    {action(l.platform)}
                   </span>
                   <span class="visually-hidden"> {d.nav.newTab}</span>
                 </a>
@@ -127,6 +142,7 @@ const jsonld = graph([
             ))
           }
         </ul>
+        {upcoming && <p class="soon">More services on release day, {releasedLabel}.</p>}
 
         <div class="more">
           <SocialIcons lang="en" />
@@ -140,9 +156,7 @@ const jsonld = graph([
 
 <style>
   .release {
-    --ink: #0b0807;
-    --warm: #ffb86b;
-    --warm-muted: #d9cec3;
+    /* --ink, --accent, --soft and --backdrop are set inline from the release's data */
     --col: min(100vw, 480px);
     position: relative;
     isolation: isolate;
@@ -172,7 +186,7 @@ const jsonld = graph([
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgb(11 8 7 / 0) 45%, rgb(11 8 7 / 0.7) 64%, var(--ink) 80%);
+    background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--ink) 70%, transparent) 64%, var(--ink) 80%);
   }
 
   .content {
@@ -188,7 +202,7 @@ const jsonld = graph([
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--warm);
+    color: var(--accent);
   }
 
   h1 {
@@ -218,7 +232,7 @@ const jsonld = graph([
   .meta {
     margin-top: 4px;
     font-size: 0.85rem;
-    color: var(--warm-muted);
+    color: var(--soft);
   }
 
   .pick {
@@ -227,7 +241,7 @@ const jsonld = graph([
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--warm-muted);
+    color: var(--soft);
   }
 
   .services {
@@ -302,7 +316,7 @@ const jsonld = graph([
   }
 
   .home {
-    color: var(--warm-muted);
+    color: var(--soft);
     font-size: 0.9rem;
     font-weight: 600;
     text-underline-offset: 3px;
@@ -313,18 +327,55 @@ const jsonld = graph([
   }
 
   .release :global(.footer) {
-    color: var(--warm-muted);
+    color: var(--soft);
+  }
+
+  .soon {
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: var(--soft);
+  }
+
+  /* Blurred copy of the cover behind the page: always without a canvas, from tablet width up otherwise. */
+  .release::before {
+    content: '';
+    position: absolute;
+    inset: -80px;
+    z-index: -1;
+    display: none;
+    background: var(--backdrop) center / cover no-repeat;
+    filter: blur(60px) brightness(0.32) saturate(1.2);
+  }
+
+  /* Phones without a 9:16 canvas: the square cover on top, the list below. */
+  .square::before {
+    display: block;
+  }
+
+  .square .art {
+    padding: 32px var(--gutter) 0;
+  }
+
+  .square .art img {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    box-shadow:
+      0 24px 60px -20px rgb(0 0 0 / 0.9),
+      0 0 100px -30px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .square .art::after {
+    content: none;
+  }
+
+  .square .content {
+    margin-top: 28px;
   }
 
   /* Tablet and up: square cover beside the list, over a blurred copy of itself. */
   @media (min-width: 760px) {
     .release::before {
-      content: '';
-      position: absolute;
-      inset: -80px;
-      z-index: -1;
-      background: var(--backdrop) center / cover no-repeat;
-      filter: blur(60px) brightness(0.32) saturate(1.2);
+      display: block;
     }
 
     .inner {
@@ -343,14 +394,19 @@ const jsonld = graph([
       border-radius: 10px;
       box-shadow:
         0 30px 80px -20px rgb(0 0 0 / 0.9),
-        0 0 120px -30px rgb(255 160 80 / 0.35);
+        0 0 120px -30px color-mix(in srgb, var(--accent) 40%, transparent);
     }
 
     .art::after {
       content: none;
     }
 
-    .content {
+    .square .art {
+      padding: 0;
+    }
+
+    .content,
+    .square .content {
       margin-top: 0;
       padding: 0;
       text-align: start;

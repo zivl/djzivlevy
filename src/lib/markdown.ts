@@ -4,7 +4,7 @@ import { gallery, logos } from '../data/gallery';
 import { pastGigs, upcomingGigs, type Gig } from '../data/gigs';
 import { music } from '../data/music';
 import { LOCALES, SITE_URL, profile, type Locale } from '../data/profile';
-import { isNewRelease, latestRelease, releases, type Release } from '../data/releases';
+import { isNewRelease, isUpcoming, latestRelease, releaseDayMonth, releases, type Release } from '../data/releases';
 import { rider } from '../data/rider';
 import { socials } from '../data/socials';
 import { clockDuration, videos, watchUrl } from '../data/videos';
@@ -124,7 +124,7 @@ export function homeMarkdown(lang: Locale): string {
     ...socials.map((s) => `- [${s.label}](${s.url})`),
     `- [${d.cta.pressKit}](${absoluteUrl(localizePath('/epk', lang))}) ([Markdown](${absoluteUrl(markdownPath('/epk', lang))}))`,
     latestRelease !== undefined &&
-      `- ${(isNewRelease(latestRelease) ? d.release.new : d.release.latest)[latestRelease.kind]}: [${latestRelease.title}](${absoluteUrl(`/${latestRelease.slug}`)})`,
+      `- ${(isNewRelease(latestRelease) ? d.release.new : d.release.latest)[latestRelease.kind]}: [${latestRelease.title}](${absoluteUrl(`/${latestRelease.slug}`)})${isUpcoming(latestRelease) ? ` (${fill(d.release.out, { date: releaseDayMonth(latestRelease, d.intl) })})` : ''}`,
     '',
     gigsSection(lang, false),
     '',
@@ -179,11 +179,12 @@ export function releaseMarkdown(r: Release): string {
   return lines(
     `# ${r.title} – ${profile.name}`,
     '',
-    `> “${r.title}” is a ${r.kind.toLowerCase()} by ${profile.name}, released on ${r.releaseDate} (${clockDuration(r.seconds)}).`,
+    `> “${r.title}” is a ${r.kind.toLowerCase()} by ${profile.name}, ${isUpcoming(r) ? 'out on' : 'released on'} ${r.releaseDate} (${clockDuration(r.seconds)}).`,
     '',
-    '## Listen',
+    `## ${isUpcoming(r) ? 'Pre-save' : 'Listen'}`,
     '',
     ...r.links.map((l) => `- [${l.label}](${l.url})`),
+    isUpcoming(r) && '\nMore streaming services are added on release day.',
     '',
     `Artwork: ${absoluteUrl(r.squareImage)}`,
     '',
@@ -197,7 +198,7 @@ function releasesSection(): string {
   return lines(
     '## Releases',
     '',
-    ...releases.map((r) => `- [${r.title}](${absoluteUrl(`/${r.slug}`)}) (${r.kind.toLowerCase()}, ${r.releaseDate}): links to every streaming service ([Markdown](${absoluteUrl(`/${r.slug}.md`)}))`),
+    ...releases.map((r) => `- [${r.title}](${absoluteUrl(`/${r.slug}`)}) (${r.kind.toLowerCase()}, ${isUpcoming(r) ? `out ${r.releaseDate}): pre-save links` : `${r.releaseDate}): links to every streaming service`} ([Markdown](${absoluteUrl(`/${r.slug}.md`)}))`),
   );
 }
 

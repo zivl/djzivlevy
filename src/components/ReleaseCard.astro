@@ -1,8 +1,8 @@
 ---
 // Home-page teaser for the latest release, linking to its smart-link page.
 import { Image } from 'astro:assets';
-import { isNewRelease, type Release } from '../data/releases';
-import { t, type Locale } from '../i18n/utils';
+import { isNewRelease, isUpcoming, releaseDayMonth, type Release } from '../data/releases';
+import { fill, t, type Locale } from '../i18n/utils';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -13,14 +13,15 @@ interface Props {
 const { lang, release: r } = Astro.props;
 const d = t(lang);
 const label = (isNewRelease(r) ? d.release.new : d.release.latest)[r.kind];
+const upcoming = isUpcoming(r);
 ---
 
-<a class="release-card" href={`/${r.slug}`} hreflang={lang === 'en' ? undefined : 'en'}>
+<a class="release-card" href={`/${r.slug}`} hreflang={lang === 'en' ? undefined : 'en'} style={`--accent: ${r.theme.accent}`}>
   <Image src={r.cover} alt="" width={88} height={88} densities={[1, 2]} class="cover" />
   <span class="text">
     <span class="label">{label}</span>
     <span class="title">{r.title}</span>
-    <span class="listen"><Icon name="play" />{d.release.listen}</span>
+    <span class="listen"><Icon name={upcoming ? 'calendar' : 'play'} />{upcoming ? fill(d.release.out, { date: releaseDayMonth(r, d.intl) }) : d.release.listen}</span>
   </span>
   <span class="arrow" aria-hidden="true">→</span>
 </a>
@@ -33,10 +34,10 @@ const label = (isNewRelease(r) ? d.release.new : d.release.latest)[r.kind];
     gap: 16px;
     margin-bottom: 32px;
     padding: 12px 18px 12px 12px;
-    border: 1px solid rgb(255 184 107 / 0.35);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     border-radius: var(--radius);
     background:
-      radial-gradient(120% 140% at 0% 50%, rgb(255 160 80 / 0.16), transparent 60%),
+      radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
       rgb(255 255 255 / 0.03);
     text-decoration: none;
     transition:
@@ -46,7 +47,7 @@ const label = (isNewRelease(r) ? d.release.new : d.release.latest)[r.kind];
   }
 
   .release-card:hover {
-    border-color: rgb(255 184 107 / 0.75);
+    border-color: color-mix(in srgb, var(--accent) 75%, transparent);
     background-color: rgb(255 255 255 / 0.06);
   }
 
@@ -58,7 +59,7 @@ const label = (isNewRelease(r) ? d.release.new : d.release.latest)[r.kind];
     width: 88px;
     height: 88px;
     border-radius: var(--radius-sm);
-    box-shadow: 0 10px 30px -10px rgb(255 140 60 / 0.55);
+    box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 55%, transparent);
   }
 
   .text {
@@ -72,7 +73,7 @@ const label = (isNewRelease(r) ? d.release.new : d.release.latest)[r.kind];
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #ffb86b;
+    color: var(--accent);
   }
 
   .title {
@@ -98,7 +99,7 @@ const label = (isNewRelease(r) ? d.release.new : d.release.latest)[r.kind];
 
   .arrow {
     font-size: 1.3rem;
-    color: #ffb86b;
+    color: var(--accent);
     transition: transform 0.2s ease;
   }
 
