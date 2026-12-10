@@ -62,7 +62,17 @@ await card('src/assets/hero-booth.jpg', 'og/epk.jpg', {
 });
 
 // Release cards: blurred artwork backdrop, square cover on the right, title on the left.
-async function releaseCard({ cover, slug, kind, title, artist }) {
+// eyebrow: keep it true before and after release (platforms cache the card), e.g. 'NEW SINGLE · 11 DEC 2026'.
+async function releaseCard({
+  cover,
+  slug,
+  kind,
+  title,
+  artist,
+  eyebrow = `NEW ${kind.toUpperCase()} · OUT NOW`,
+  footer = 'Spotify · Apple Music · YouTube Music · more',
+  colors: { accent = '#ffb86b', artist: artistColor = '#eadfd4', footer: footerColor = '#d9cec3' } = {},
+}) {
   const art = await readFile(src(cover));
   const backdrop = await sharp(art).resize(1200, 630, { fit: 'cover' }).blur(40).modulate({ brightness: 0.45 }).toBuffer();
   const SIZE = 470;
@@ -72,14 +82,22 @@ async function releaseCard({ cover, slug, kind, title, artist }) {
   <defs><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter></defs>
   <rect x="660" y="96" width="${SIZE}" height="${SIZE}" fill="#000" opacity="0.75" filter="url(#s)"/>
 </svg>`);
-  const lines = title.toUpperCase().split(' ');
+  // Wrap the title to lines of at most 10 characters; long words need a smaller size to fit left of the cover.
+  const lines = title.toUpperCase().split(' ').reduce((acc, word) => {
+    const last = acc.at(-1);
+    if (last !== undefined && `${last} ${word}`.length <= 10) acc[acc.length - 1] = `${last} ${word}`;
+    else acc.push(word);
+    return acc;
+  }, []);
+  const size = lines.some((l) => l.length > 7) ? 84 : 104;
+  const [top, step] = size === 104 ? [262, 104] : [250, 88];
   const text = Buffer.from(`
 <svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
   <g font-family="Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#fff">
-    <text x="72" y="150" font-size="26" font-weight="700" letter-spacing="5" fill="#ffb86b">NEW ${esc(kind.toUpperCase())} · OUT NOW</text>
-    ${lines.map((l, i) => `<text x="68" y="${262 + i * 104}" font-size="104" font-weight="800" letter-spacing="-3">${esc(l)}</text>`).join('')}
-    <text x="72" y="${262 + lines.length * 104 - 20}" font-size="38" font-weight="600" fill="#eadfd4">${esc(artist)}</text>
-    <text x="72" y="560" font-size="26" font-weight="600" fill="#d9cec3">Spotify · Apple Music · YouTube Music · more</text>
+    <text x="72" y="150" font-size="26" font-weight="700" letter-spacing="5" fill="${accent}">${esc(eyebrow)}</text>
+    ${lines.map((l, i) => `<text x="68" y="${top + i * step}" font-size="${size}" font-weight="800" letter-spacing="-3">${esc(l)}</text>`).join('')}
+    <text x="72" y="${top + lines.length * step - 20}" font-size="38" font-weight="600" fill="${artistColor}">${esc(artist)}</text>
+    <text x="72" y="560" font-size="26" font-weight="600" fill="${footerColor}">${esc(footer)}</text>
   </g>
 </svg>`);
   await sharp(backdrop)
@@ -95,6 +113,15 @@ async function releaseCard({ cover, slug, kind, title, artist }) {
 }
 
 await releaseCard({ cover: 'src/assets/releases/simple-love-cover.jpg', slug: 'simple-love', kind: 'Single', title: 'Simple Love', artist: 'DJ Ziv Levy' });
+await releaseCard({
+  cover: 'src/assets/releases/lost-in-formation-cover.jpg',
+  slug: 'lost-in-formation',
+  kind: 'Single',
+  title: 'Lost In Formation',
+  artist: 'DJ Ziv Levy',
+  eyebrow: 'NEW SINGLE · 11 DEC 2026',
+  colors: { accent: '#f5c97e', artist: '#e3e8f0', footer: '#c7cedb' },
+});
 
 // Square portrait for structured data (focal point matches the Wix crop).
 const avatar = sharp(await readFile(src('src/assets/avatar.jpg')));

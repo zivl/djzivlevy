@@ -1,0 +1,8 @@
+---
+import ReleasePage from '../components/ReleasePage.astro';
+import { releases } from '../data/releases';
+
+const release = releases.find((r) => r.slug === 'lost-in-formation')!;
+---
+
+<ReleasePage release={release} />

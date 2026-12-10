@@ -56,7 +56,7 @@ export const en = {
   video: { play: 'Play', watchOn: 'Watch on YouTube' },
   embed: { load: 'Load player', notice: 'Loads the {platform} player. {platform} may set cookies.', videoNotice: 'Videos load from YouTube (privacy-enhanced mode) only when you click them. YouTube may then set cookies.' },
   music: { listenOn: 'Listen on' },
-  release: { new: { Single: 'New single', EP: 'New EP', Album: 'New album' }, latest: { Single: 'Latest single', EP: 'Latest EP', Album: 'Latest album' }, listen: 'Listen now' },
+  release: { new: { Single: 'New single', EP: 'New EP', Album: 'New album' }, latest: { Single: 'Latest single', EP: 'Latest EP', Album: 'Latest album' }, listen: 'Listen now', out: 'Out {date}' },
   gigs: { tickets: 'Tickets', calendar: 'Add all gigs to your calendar' },
   gallery: {
     download: 'Download',
