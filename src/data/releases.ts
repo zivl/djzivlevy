@@ -7,7 +7,7 @@ import lostInFormationCover from '../assets/releases/lost-in-formation-cover.jpg
 import simpleLoveCanvas from '../assets/releases/simple-love-canvas.jpg';
 import simpleLoveCover from '../assets/releases/simple-love-cover.jpg';
 
-export type StreamingPlatform = 'spotify' | 'appleMusic' | 'youtubeMusic' | 'tidal' | 'amazonMusic' | 'deezer';
+export type StreamingPlatform = 'spotify' | 'appleMusic' | 'youtubeMusic' | 'tidal' | 'amazonMusic' | 'deezer' | 'soundcloud';
 
 export interface StreamingLink {
   platform: StreamingPlatform;
@@ -52,8 +52,13 @@ export const releases: Release[] = [
     ogImage: '/og/lost-in-formation.jpg',
     squareImage: '/og/lost-in-formation-square.jpg',
     links: [
-      // TODO(Ziv): add Spotify, YouTube Music, TIDAL, Amazon Music and Deezer once the track is out on 11 Dec.
+      { platform: 'spotify', label: 'Spotify', url: 'https://open.spotify.com/track/6r5nzVMkUAGFonH7vviNtJ' },
       { platform: 'appleMusic', label: 'Apple Music', url: 'https://music.apple.com/il/album/lost-in-formation/6835083335?i=6835083336' },
+      { platform: 'youtubeMusic', label: 'YouTube Music', url: 'https://music.youtube.com/watch?v=tM--tMUJtv8' },
+      { platform: 'tidal', label: 'TIDAL', url: 'https://tidal.com/track/579297554' },
+      { platform: 'amazonMusic', label: 'Amazon Music', url: 'https://music.amazon.com/tracks/B0HRS93RXT' },
+      { platform: 'deezer', label: 'Deezer', url: 'https://www.deezer.com/track/4415481821' },
+      { platform: 'soundcloud', label: 'SoundCloud', url: 'https://soundcloud.com/ziv-levy-1/lost-in-formation' },
     ],
   },
   {
@@ -75,6 +80,7 @@ export const releases: Release[] = [
       { platform: 'tidal', label: 'TIDAL', url: 'https://tidal.com/track/576497395' },
       { platform: 'amazonMusic', label: 'Amazon Music', url: 'https://music.amazon.com/tracks/B0HQMJT1RH' },
       { platform: 'deezer', label: 'Deezer', url: 'https://www.deezer.com/track/4394921091' },
+      { platform: 'soundcloud', label: 'SoundCloud', url: 'https://soundcloud.com/ziv-levy-1/simple-love' },
     ],
   },
 ];
