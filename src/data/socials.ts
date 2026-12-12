@@ -1,7 +1,7 @@
 import { music } from './music';
 import { profile } from './profile';
 
-export type SocialId = 'instagram' | 'youtube' | 'facebook' | 'whatsapp' | 'spotify' | 'appleMusic' | 'tidal';
+export type SocialId = 'instagram' | 'youtube' | 'facebook' | 'whatsapp' | 'spotify' | 'appleMusic' | 'tidal' | 'soundcloud';
 
 export interface Social {
   id: SocialId;
@@ -19,6 +19,7 @@ export const socials: Social[] = (
     { id: 'spotify', label: 'Spotify', url: music.spotifyArtistUrl },
     { id: 'appleMusic', label: 'Apple Music', url: music.appleMusicUrl },
     { id: 'tidal', label: 'TIDAL', url: music.tidalUrl },
+    { id: 'soundcloud', label: 'SoundCloud', url: music.soundcloudUrl },
   ] satisfies Social[]
 ).filter((s) => s.url !== '');
 

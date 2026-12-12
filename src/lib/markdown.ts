@@ -30,6 +30,7 @@ function musicSection(lang: Locale): string {
     `- [Apple Music](${music.appleMusicUrl})`,
     music.tidalUrl !== '' && `- [TIDAL](${music.tidalUrl})`,
     `- [YouTube](${music.youtubeChannel})`,
+    music.soundcloudUrl !== '' && `- [SoundCloud](${music.soundcloudUrl})`,
   );
 }
 
@@ -229,6 +230,7 @@ export function llmsTxt(): string {
     `- [Apple Music](${music.appleMusicUrl}): original releases`,
     music.tidalUrl !== '' && `- [TIDAL](${music.tidalUrl}): original releases`,
     `- [YouTube](${music.youtubeChannel}): full-length DJ sets`,
+    music.soundcloudUrl !== '' && `- [SoundCloud](${music.soundcloudUrl}): original releases`,
     '',
     releasesSection(),
     '',

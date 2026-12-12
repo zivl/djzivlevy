@@ -26,6 +26,7 @@ export const GET: APIRoute = () => {
       appleMusic: music.appleMusicUrl,
       ...(music.tidalUrl ? { tidal: music.tidalUrl } : {}),
       youtube: music.youtubeChannel,
+      ...(music.soundcloudUrl ? { soundcloud: music.soundcloudUrl } : {}),
     },
     djSets: videos.map((v) => ({ title: v.title, url: watchUrl(v.id), uploadDate: v.uploadDate, durationSeconds: v.seconds })),
     technicalRider: {
